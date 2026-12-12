@@ -275,7 +275,10 @@ class DialogueQueries:
             )
             checklist = None
             findings: list[dto.Finding] = []
+            supplementary = None
             if analysis is not None:
+                if analysis.report.result.review:
+                    supplementary = analysis.report.audit.get("supplementary_review")
                 replies = {reply.id: reply for reply in record.replies}
                 criteria = {
                     criterion.id: criterion
@@ -345,6 +348,11 @@ class DialogueQueries:
                     if analysis
                     and analysis.report.result.review
                     and analysis.report.result.review.recommendation
+                    else []
+                )
+                + (
+                    [dto.Recommendation(text=supplementary, evidence=[])]
+                    if isinstance(supplementary, str) and supplementary.strip()
                     else []
                 ),
             )
