@@ -19,7 +19,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from .phrases import tokens
-from .stt import Segment, Transcription, unit_vector
+from .stt import Segment, Transcription
 
 STT_MODEL = "v3_e2e_rnnt"
 STT_VAD_MODEL = "vad"
@@ -218,16 +218,14 @@ class GigaAMEngine:
                     warnings.append("overlapping_speech")
 
                 if diarized.speaker_embeddings is not None:
-                    for speaker, vector in zip(
-                        annotation.labels(), diarized.speaker_embeddings, strict=True
-                    ):
-                        values = vector.tolist()
-                        try:
-                            unit_vector(values)
-                        except ValueError:
-                            warnings.append("invalid_speaker_embedding")
-                        else:
-                            embeddings[speaker] = values
+                    embeddings = {
+                        speaker: vector.tolist()
+                        for speaker, vector in zip(
+                            annotation.labels(),
+                            diarized.speaker_embeddings,
+                            strict=True,
+                        )
+                    }
                 if not embeddings:
                     warnings.append("missing_embeddings")
 

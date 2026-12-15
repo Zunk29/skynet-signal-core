@@ -42,9 +42,7 @@ def visit_binding(config, capture):
             select(WorkSession)
             .join(Manager)
             .where(
-                WorkSession.id == int(capture["shift_id"])
-                if capture.get("shift_id")
-                else Manager.external_id == config.manager_external_id,
+                Manager.external_id == config.manager_external_id,
                 Manager.is_active.is_(True),
                 WorkSession.started_at <= occurred_at,
                 or_(WorkSession.ended_at.is_(None), WorkSession.ended_at > occurred_at),
